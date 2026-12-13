@@ -120,6 +120,12 @@ async function createSiteContainer(site) {
 
 async function serveFile(response, filePath) {
   try {
+    const resolvedPath = path.resolve(filePath);
+    if (resolvedPath !== publicDir && !resolvedPath.startsWith(`${publicDir}${path.sep}`)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
     const content = await readFile(filePath);
     const extension = path.extname(filePath);
     const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
@@ -244,17 +250,17 @@ async function deleteSiteFile(site, requestedPath) {
 function siteStartupFile(files) {
   const packageFile = files.find((file) => file.name === "package.json");
   if (!packageFile) return "index.js";
+  let packageJson;
   try {
-    const packageJson = JSON.parse(String(packageFile.content));
-    const startScript = packageJson.scripts?.start;
-    if (typeof startScript === "string" && /^node\s+[a-zA-Z0-9_./-]+\.js$/.test(startScript)) {
-      const file = startScript.slice(5);
-      if (file.split("/").some((part) => part === "." || part === "..")) throw new ClientError("Invalid startup file path");
-      return file;
-    }
+    packageJson = JSON.parse(String(packageFile.content));
   } catch {
-    if (error instanceof ClientError) throw error;
     throw new ClientError("package.json must contain valid JSON");
+  }
+  const startScript = packageJson.scripts?.start;
+  if (typeof startScript === "string" && /^node\s+[a-zA-Z0-9_./-]+\.js$/.test(startScript)) {
+    const file = startScript.slice(5);
+    if (file.split("/").some((part) => part === "." || part === "..")) throw new ClientError("Invalid startup file path");
+    return file;
   }
   return "index.js";
 }
@@ -445,6 +451,14 @@ const server = createServer(async (request, response) => {
         const bot = state.bots.find((item) => item.id === id);
         if (!bot) return json(response, 404, { error: "Bot not found" });
         await stopBot(bot);
+        return json(response, 200, bot);
+      }
+
+      if (request.method === "POST" && url.pathname.match(/^\/api\/bots\/[^/]+\/start$/)) {
+        const id = url.pathname.split("/")[3];
+        const bot = state.bots.find((item) => item.id === id);
+        if (!bot) return json(response, 404, { error: "Bot not found" });
+        await startBot(bot.id);
         return json(response, 200, bot);
       }
 

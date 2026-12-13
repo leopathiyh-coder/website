@@ -47,7 +47,7 @@ function render() {
 
   document.querySelector("#botList").innerHTML = status.bots.length
     ? status.bots.map((bot) => resourceRow("B", bot.name, bot.status,
-      `${bot.status === "qr" || bot.status === "connecting" ? `<button class="small" data-bot-qr="${bot.id}">QR</button>` : ""}<button class="small danger" data-bot-delete="${bot.id}">Delete</button>`)).join("")
+      `${bot.status === "qr" || bot.status === "connecting" ? `<button class="small" data-bot-qr="${bot.id}">QR</button>` : ""}${bot.status === "stopped" || bot.status === "disconnected" || bot.status === "logged_out" ? `<button class="small" data-bot-start="${bot.id}">Start</button>` : bot.status !== "stopped" ? `<button class="small" data-bot-stop="${bot.id}">Stop</button>` : ""}<button class="small danger" data-bot-delete="${bot.id}">Delete</button>`)).join("")
     : `<div class="empty">No WhatsApp bots yet</div>`;
 
   document.querySelector("#resourceList").innerHTML = [
@@ -155,6 +155,8 @@ document.addEventListener("click", async (event) => {
     if (target.dataset.siteStart) await api(`/api/sites/${target.dataset.siteStart}/start`, { method:"POST" });
     if (target.dataset.siteDelete && confirm("Delete this website?")) await api(`/api/sites/${target.dataset.siteDelete}`, { method:"DELETE" });
     if (target.dataset.botDelete && confirm("Delete this bot?")) await api(`/api/bots/${target.dataset.botDelete}`, { method:"DELETE" });
+    if (target.dataset.botStart) await api(`/api/bots/${target.dataset.botStart}/start`, { method:"POST" });
+    if (target.dataset.botStop) await api(`/api/bots/${target.dataset.botStop}/stop`, { method:"POST" });
     if (target.dataset.botQr) {
       const qr = await api(`/api/bots/${target.dataset.botQr}/qr`);
       if (qr.qr) {
@@ -162,7 +164,7 @@ document.addEventListener("click", async (event) => {
         qrDialog.showModal();
       } else alert(`Bot status: ${qr.status}`);
     }
-    if (target.dataset.siteStop || target.dataset.siteStart || target.dataset.siteDelete || target.dataset.botDelete) await refresh();
+    if (target.dataset.siteStop || target.dataset.siteStart || target.dataset.siteDelete || target.dataset.botStart || target.dataset.botStop || target.dataset.botDelete) await refresh();
   } catch (error) {
     alert(error.message);
   }
