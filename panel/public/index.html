@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orbit Host</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">O</span><span>Orbit Host</span></a>
+      <nav>
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="sites">Websites</button>
+        <button class="nav-item" data-view="bots">WhatsApp bots</button>
+      </nav>
+      <div class="plan">
+        <strong>Free Plan</strong>
+        <span id="usage">0 / 3 sites · 0 / 3 bots</span>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">DASHBOARD</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <button class="primary" id="createButton">+ Create new</button>
+      </header>
+
+      <section id="overviewView" class="view">
+        <div class="stats">
+          <article><span>WEBsites</span><strong id="siteCount">0</strong><small>running now</small></article>
+          <article><span>WHATSAPP BOTS</span><strong id="botCount">0</strong><small>configured</small></article>
+          <article><span>PLAN</span><strong>Free</strong><small>limited resources</small></article>
+        </div>
+        <div class="panel-card">
+          <div class="card-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Your resources</h2></div></div>
+          <div id="resourceList" class="resource-list"></div>
+        </div>
+      </section>
+
+      <section id="sitesView" class="view hidden">
+        <div class="panel-card">
+          <div class="card-heading"><div><p class="eyebrow">WEBSITE HOSTING</p><h2>Your sites</h2></div></div>
+          <div id="siteList" class="resource-list"></div>
+        </div>
+      </section>
+
+      <section id="projectView" class="view hidden">
+        <div class="panel-card">
+          <div class="card-heading project-heading">
+            <div><p class="eyebrow" id="projectName">PROJECT</p><h2>Development tools</h2></div>
+            <button class="small" id="backToSites">All websites</button>
+          </div>
+          <div class="project-tabs">
+            <button class="project-tab active" data-project-tab="files">Files</button>
+            <button class="project-tab" data-project-tab="console">Console</button>
+            <button class="project-tab" data-project-tab="startup">Startup</button>
+          </div>
+          <section id="projectFilesView" class="project-view">
+            <div class="editor-toolbar">
+              <select id="fileSelect" aria-label="Project files"></select>
+              <button class="small" id="newFileButton">New file</button>
+              <button class="small danger" id="deleteFileButton">Delete file</button>
+            </div>
+            <textarea id="fileEditor" spellcheck="false" aria-label="File contents"></textarea>
+            <div class="editor-footer"><span id="fileMessage" class="muted"></span><button class="primary" id="saveFile">Save and restart</button></div>
+          </section>
+          <section id="projectConsoleView" class="project-view hidden">
+            <p class="muted">Recent application output</p>
+            <pre id="consoleOutput">Loading logs…</pre>
+            <div class="editor-footer"><span></span><button class="small" id="refreshConsole">Refresh logs</button></div>
+          </section>
+          <section id="projectStartupView" class="project-view hidden">
+            <p class="muted">Select the JavaScript file to run when this website starts.</p>
+            <label class="startup-label">Entry file<select id="startupFile"></select></label>
+            <div class="editor-footer"><span id="startupMessage" class="muted"></span><button class="primary" id="saveStartup">Save startup file</button></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="botsView" class="view hidden">
+        <div class="panel-card">
+          <div class="card-heading"><div><p class="eyebrow">BAILEYS</p><h2>WhatsApp bots</h2></div></div>
+          <div id="botList" class="resource-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="createDialog">
+      <form id="createForm">
+        <div class="dialog-heading"><div><p class="eyebrow" id="dialogEyebrow">NEW RESOURCE</p><h2 id="dialogTitle">Create website</h2></div><button type="button" id="closeDialog" aria-label="Close">×</button></div>
+        <div id="siteFields">
+          <label>Site name<input name="name" required placeholder="my-website" /></label>
+          <label>Node.js entry file<textarea name="html" required rows="8" placeholder="const http = require('node:http');&#10;http.createServer((req, res) =&gt; {&#10;  res.end('Hello from Orbit');&#10;}).listen(3000, '0.0.0.0');">const http = require("node:http");&#10;http.createServer((req, res) =&gt; {&#10;  res.writeHead(200, { "content-type": "text/html" });&#10;  res.end("&lt;h1&gt;Hello from Orbit&lt;/h1&gt;");&#10;}).listen(3000, "0.0.0.0");</textarea></label>
+        </div>
+        <div id="botFields" class="hidden">
+          <label>Bot name<input name="botName" placeholder="Customer support bot" /></label>
+        </div>
+        <button class="primary full" type="submit">Create</button>
+      </form>
+    </dialog>
+
+    <dialog id="qrDialog">
+      <div class="dialog-heading"><div><p class="eyebrow">WHATSAPP LINK</p><h2>Scan QR code</h2></div><button type="button" id="closeQr" aria-label="Close">×</button></div>
+      <img id="qrImage" alt="WhatsApp connection QR code" />
+      <p class="muted">Open WhatsApp → Linked devices → Link a device</p>
+    </dialog>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
